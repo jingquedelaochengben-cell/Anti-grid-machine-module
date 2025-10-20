@@ -1,0 +1,27 @@
+# 以下是需要拦截的危险命令特征，每行一个特征（支持正则表达式）
+
+# 1. 递归删除命令（删除系统/数据分区会导致数据丢失）
+rm -rf /data/*         # 删除数据分区所有文件
+rm -rf /system/*       # 删除系统分区所有文件
+rm -rf /vendor/*       # 删除厂商分区所有文件
+rm -rf /cache/*        # 删除缓存分区
+rm -rf /sdcard/*       # 删除内部存储
+rm -rf /storage/emulated/0/*  # 同上
+
+# 2. 分区擦除命令（直接写入分区会导致数据彻底丢失）
+dd if=/dev/zero of=/dev/block/bootdevice  # 覆盖boot分区
+dd if=/dev/zero of=/dev/block/mmcblk0     # 覆盖整个存储
+dd if=/dev/zero of=/dev/block/sda         # 覆盖数据分区
+fastboot erase userdata                   #  fastboot擦除用户数据
+fastboot format data                      #  fastboot格式化数据分区
+fastboot erase system                     #  fastboot擦除系统分区
+
+# 3. 锁机相关命令（强制启动锁屏界面或设置密码）
+am start -n com.lockscreen.malicious/.LockActivity  # 启动锁机Activity
+am start -n com.phone.lock/.MainActivity             # 启动另一种锁机界面
+input keyevent 82; input text 123456                # 模拟输入密码（82是菜单键）
+input swipe 300 1000 300 500                         # 模拟绘制手势（坐标示例）
+
+# 4. 其他危险操作（重启到恢复模式、锁定系统等）
+reboot recovery        # 重启到恢复模式（可能被滥用）
+setprop persist.sys.locked 1  # 设置系统锁定属性

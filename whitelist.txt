@@ -1,0 +1,23 @@
+# 以下是白名单，匹配的文件/命令不会被拦截
+# 格式：文件路径或命令特征
+
+# 1. 系统正常文件（系统会合法修改这些文件）
+/data/system/locksettings.db-shm       # 锁屏数据库临时文件（系统正常使用）
+/data/system/locksettings.db-wal       # 同上
+/system/build.prop                     # 允许系统更新build.prop（但命令监控会拦截恶意修改）
+
+# 2. 系统进程（这些进程修改文件是合法的）
+com.android.settings                   # 系统设置APP（修改锁屏密码时会操作locksettings.db）
+com.android.systemui                   # 系统UI（负责锁屏界面）
+com.android.packageinstaller           # 应用安装器（安装APP时会操作/data/app）
+
+# 3. 安全命令（这些命令是正常操作，无需拦截）
+rm -rf /data/user/0/*                  # 清除应用数据（用户手动操作）
+rm -rf /cache/recovery/*               # 清除恢复模式缓存（系统正常操作）
+dd if=/dev/zero of=/dev/null           # 测试命令（不影响数据）
+adb shell pm clear                     # 清除应用数据的正常命令
+
+# 4. 白名单路径（这些路径的文件无需监控）
+/storage/emulated/0/Download/微信.apk  # 正常应用APK
+/storage/emulated/0/Download/QQ.apk
+/data/app/com.android.chrome-*         # 浏览器应用（正常应用）

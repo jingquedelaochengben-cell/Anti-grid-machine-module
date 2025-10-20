@@ -1,0 +1,29 @@
+# 以下是需要监控的危险文件/目录，每行一个路径
+# 格式：路径（支持通配符*，如/data/app/com.malware-*）
+
+# 1. 锁屏密码相关文件（修改这些文件可能导致锁屏密码被篡改）
+/data/system/locksettings.db           # 锁屏密码数据库
+/data/system/locksettings.db-wal       # 数据库临时文件
+/data/system/locksettings.db-shm       # 数据库共享内存文件
+/data/system/gesture.key               # 手势密码文件
+/data/system/password.key              # 密码文件（旧版本Android）
+/data/system/gatekeeper.password.key   # 密码验证文件
+/data/system/gatekeeper.pattern.key    # 手势验证文件
+
+# 2. 已知锁机软件的安装路径（示例，需根据实际情况更新）
+/data/app/com.lockscreen.hacker-*      # 锁机软件包名（*匹配任意字符）
+/data/app/com.phone.lock.malware-*     # 另一种锁机软件包名
+/data/local/tmp/lock.apk               # 临时目录中的锁机APK
+/storage/emulated/0/Download/锁屏.apk  # 下载目录中的可疑APK
+/storage/emulated/0/Documents/密码锁.apk
+
+# 3. 可能的格机/擦除脚本（这些脚本可能执行删除命令）
+/data/local/tmp/wipe.sh                # 临时目录中的擦除脚本
+/data/local/tmp/format_all.sh          # 格式化脚本
+/storage/emulated/0/格机脚本.sh        # 内部存储中的格机脚本
+/storage/emulated/0/恢复出厂设置.bat   # 伪装成恢复出厂的脚本
+/data/adb/scripts/erase_data.sh        # ADB目录中的可疑脚本
+
+# 4. 系统关键配置文件（修改可能导致系统异常）
+/system/build.prop                     # 系统属性文件
+/vendor/build.prop                     # 厂商属性文件

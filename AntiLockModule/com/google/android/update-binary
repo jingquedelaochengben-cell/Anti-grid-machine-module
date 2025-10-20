@@ -1,0 +1,49 @@
+#!/sbin/sh
+# 告诉系统用sh解释器执行此脚本
+
+# 跳过Magisk的自动解压（因为我们要手动控制文件复制）
+SKIPUNZIP=1
+
+# 加载Magisk提供的工具函数（如ui_print、set_perm等）
+# 不同Magisk版本的工具函数路径可能不同，这里兼容新旧版本
+if [ -f "/data/adb/magisk/util_functions.sh" ]; then
+    . /data/adb/magisk/util_functions.sh  # 新版本Magisk路径
+else
+    . $MODPATH/util_functions.sh          # 旧版本路径（备用）
+fi
+
+# MODPATH：模块安装到手机后的路径（Magisk自动定义，通常是/data/adb/modules/模块ID）
+MODPATH=${0%/*}
+
+# 复制模块文件到安装目录
+# $ZIPFILE是Magisk传递的变量，指向当前刷入的ZIP包
+cp -rf $ZIPFILE/service.sh $MODPATH/          # 复制监控脚本
+cp -rf $ZIPFILE/config $MODPATH/              # 复制配置文件夹
+cp -rf $ZIPFILE/bin $MODPATH/                 # 复制工具文件夹
+
+# 创建日志目录（用于记录监控日志）
+mkdir -p $MODPATH/logs          # -p确保父目录不存在时也能创建
+chmod 777 $MODPATH/logs         # 给日志目录读写权限（所有用户可写）
+
+# 设置脚本和工具的执行权限（Linux中文件需要可执行权限才能运行）
+chmod 755 $MODPATH/service.sh   # service.sh必须可执行
+chmod 755 $MODPATH/bin/*        # 工具目录下的文件（如inotifywait）必须可执行
+
+# 配置开机启动：将service.sh添加到Magisk的post-fs-data.d目录
+# post-fs-data.d是Magisk提供的开机启动脚本目录，里面的脚本会在系统启动早期执行
+BOOT_SCRIPT="/data/adb/post-fs-data.d/anti_lock_start.sh"
+
+# 如果启动脚本不存在，创建它
+if [ ! -f "$BOOT_SCRIPT" ]; then
+    echo "#!/system/bin/sh" > "$BOOT_SCRIPT"  # 脚本首行声明解释器
+    chmod 755 "$BOOT_SCRIPT"                 # 给启动脚本执行权限
+fi
+
+# 避免重复添加启动命令（如果脚本中已有，则不重复写）
+if ! grep -q "$MODPATH/service.sh" "$BOOT_SCRIPT"; then
+    echo "$MODPATH/service.sh &" >> "$BOOT_SCRIPT"  # &表示后台运行
+fi
+
+# 安装完成提示（ui_print是Magisk工具函数，会在安装界面显示文字）
+ui_print "✅ 防锁机模块安装完成！"
+ui_print "⚠️ 请重启手机使模块生效"
